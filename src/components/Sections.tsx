@@ -4,8 +4,8 @@ import { useLocation } from 'react-router-dom'
 import { ChevronDown } from 'lucide-react'
 
 import { ArrowButton } from '@/components/ui/button-with-icon'
-import { OriginButton } from '@/components/ui/origin-button'
 import { SmartLink } from '@/components/ui/smart-link'
+import { CATEGORIES, categoryHref } from '@/data/categories'
 
 /* ------------------------------------------------------------------ */
 /*  Shared primitives                                                  */
@@ -32,40 +32,23 @@ function useSectionHref() {
   return (id: string) => `${pathname === '/' ? '' : '/'}#${id}`
 }
 
-/** Jump to an in-page section (used by general OriginButtons). */
-const goToHash = (id: string) => () => {
-  window.location.hash = id
-}
-
 /* ------------------------------------------------------------------ */
 /*  Navigation data                                                    */
 /* ------------------------------------------------------------------ */
 
-const NAV_ITEMS = ['Solutions', 'Projects', 'About', 'News', 'Contact']
+const NAV_ITEMS = ['Solutions', 'Projects', 'About', 'Contact']
 
 const NAV_LINKS: { label: string; id?: string; to?: string }[] = [
   { label: 'Projects', id: 'projects' },
   { label: 'About', to: '/about' },
-  { label: 'News', id: 'news' },
 ]
 
 /** Standalone pages reachable from the nav (everything else is a homepage section). */
-const PAGE_ROUTES: Record<string, string> = { About: '/about', Contact: '/contact' }
-
-const MENU_GROUPS = [
-  {
-    title: 'Solutions',
-    items: ['3D Design Elements', 'Form at Wood', 'Cork & Gencork', 'Architectural Film', 'Design Glass Film'],
-  },
-  {
-    title: 'Biophilic',
-    items: ['Preserved Moss Walls', 'Vistafolia', 'Living Plant Walls'],
-  },
-  {
-    title: 'Branding',
-    items: ['Illuminated Signage', 'Wall Graphics', 'Branded Interiors', 'Wayfinding'],
-  },
-]
+const PAGE_ROUTES: Record<string, string> = {
+  Solutions: '/solutions',
+  About: '/about',
+  Contact: '/contact',
+}
 
 /* Featured project shown inside the Solutions mega menu — swap freely. */
 const MEGA_FEATURED = {
@@ -170,25 +153,31 @@ export function Header({ onOpenMobile }: { onOpenMobile: () => void }) {
             mega ? 'max-h-[560px] border-t opacity-100' : 'max-h-0 opacity-0'
           }`}
         >
-          <div className="grid w-full grid-cols-1 gap-10 px-6 py-10 sm:grid-cols-2 md:px-10 lg:grid-cols-[1fr_1fr_1fr_1.25fr] lg:gap-12 lg:px-16">
-            {MENU_GROUPS.map((g) => (
-              <div key={g.title}>
-                <span className="eyebrow text-graphite">{g.title}</span>
-                <ul className="mt-4 space-y-2.5">
-                  {g.items.map((it) => (
-                    <li key={it}>
-                      <SmartLink
-                        href={sectionHref('solutions')}
-                        onClick={() => setMega(false)}
-                        className="track-display text-lg font-medium text-sw-black/70 transition-colors hover:text-sw-orange"
-                      >
-                        {it}
-                      </SmartLink>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+          <div className="grid w-full grid-cols-1 gap-10 px-6 py-10 sm:grid-cols-2 md:px-10 lg:grid-cols-[1fr_1fr_1.25fr] lg:gap-12 lg:px-16">
+            {/* Product categories — two columns */}
+            <div className="sm:col-span-2">
+              <span className="eyebrow text-graphite">Solutions</span>
+              <ul className="mt-4 grid grid-cols-1 gap-x-12 gap-y-2.5 sm:grid-cols-2">
+                {CATEGORIES.map((c) => (
+                  <li key={c.slug}>
+                    <SmartLink
+                      href={categoryHref(c.slug)}
+                      onClick={() => setMega(false)}
+                      className="track-display text-lg font-medium text-sw-black/70 transition-colors hover:text-sw-orange"
+                    >
+                      {c.title}
+                    </SmartLink>
+                  </li>
+                ))}
+              </ul>
+              <SmartLink
+                href="/solutions"
+                onClick={() => setMega(false)}
+                className="eyebrow mt-6 inline-block text-sw-orange transition-colors hover:text-sw-black"
+              >
+                All solutions →
+              </SmartLink>
+            </div>
 
             {/* Featured project */}
             <SmartLink
@@ -255,24 +244,22 @@ function OverlayMenu({ onClose }: { onClose: () => void }) {
         </nav>
 
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-3 md:col-span-7">
-          {MENU_GROUPS.map((g) => (
-            <div key={g.title}>
-              <span className="eyebrow text-steel">{g.title}</span>
-              <ul className="mt-5 space-y-3">
-                {g.items.map((it) => (
-                  <li key={it}>
-                    <SmartLink
-                      href={sectionHref('solutions')}
-                      onClick={onClose}
-                      className="text-lg text-steel transition-colors hover:text-sw-white"
-                    >
-                      {it}
-                    </SmartLink>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          <div className="sm:col-span-3">
+            <span className="eyebrow text-steel">Solutions</span>
+            <ul className="mt-5 grid grid-cols-1 gap-x-10 gap-y-3 sm:grid-cols-2">
+              {CATEGORIES.map((c) => (
+                <li key={c.slug}>
+                  <SmartLink
+                    href={categoryHref(c.slug)}
+                    onClick={onClose}
+                    className="text-lg text-steel transition-colors hover:text-sw-white"
+                  >
+                    {c.title}
+                  </SmartLink>
+                </li>
+              ))}
+            </ul>
+          </div>
           <div className="sm:col-span-3">
             <a
               href="mailto:hello@spatialworks.ie"
@@ -535,18 +522,6 @@ export function ShowcaseScroll() {
 /*  Solutions — condensed index list  (white)                          */
 /* ------------------------------------------------------------------ */
 
-const SOLUTIONS: { title: string; body: string }[] = [
-  { title: 'Preserved Moss Walls', body: 'Living-look biophilic walls. Zero light, zero maintenance.' },
-  { title: 'Vistafolia', body: 'Premium artificial green walls, fire-rated for commercial use.' },
-  { title: '3D Design Elements', body: 'Sculpted feature surfaces that add depth and shadow.' },
-  { title: 'Cork & Gencork', body: 'Acoustic, sustainable textured panels with warmth.' },
-  { title: 'Form at Wood', body: 'Flexible timber slat systems that wrap any geometry.' },
-  { title: 'Architectural Film', body: 'Resurface doors, walls and joinery — without the rebuild.' },
-  { title: 'Design Glass Film', body: 'Privacy, branding and decorative glazing in one layer.' },
-  { title: 'Wonderwall Studios', body: 'Reclaimed timber wall art, panel by panel.' },
-  { title: 'Wall Rapture', body: 'Bespoke printed wallcoverings at architectural scale.' },
-]
-
 export function Solutions() {
   return (
     <section id="solutions" className="bg-sw-white py-20 md:py-28">
@@ -555,14 +530,16 @@ export function Solutions() {
           <h2 className="track-display max-w-2xl text-3xl font-semibold leading-[1.02] md:text-5xl">
             A finish for every surface, brief and budget
           </h2>
-          <OriginButton onClick={goToHash('solutions')}>All solutions</OriginButton>
+          <ArrowButton href="/solutions" tone="dark">
+            All solutions
+          </ArrowButton>
         </div>
 
         <div className="mt-12 grid grid-cols-1 border-t border-sw-black/10 md:grid-cols-2 md:gap-x-16">
-          {SOLUTIONS.map((s, i) => (
-            <a
-              key={s.title}
-              href="#solutions"
+          {CATEGORIES.map((s, i) => (
+            <SmartLink
+              key={s.slug}
+              href={categoryHref(s.slug)}
               className="group flex items-center justify-between gap-6 border-b border-sw-black/10 py-5"
             >
               <div className="flex items-baseline gap-5">
@@ -575,13 +552,13 @@ export function Solutions() {
               </div>
               <div className="flex items-center gap-8">
                 <span className="hidden max-w-xs text-base text-graphite xl:block">
-                  {s.body}
+                  {s.summary}
                 </span>
                 <span className="text-graphite transition-all duration-200 group-hover:translate-x-1 group-hover:text-sw-orange">
                   ↗
                 </span>
               </div>
-            </a>
+            </SmartLink>
           ))}
         </div>
       </Container>
@@ -604,7 +581,7 @@ const PROJECTS = [
 
 function ProjectCard({ p }: { p: (typeof PROJECTS)[number] }) {
   return (
-    <a href="#projects" className="group block w-[78vw] shrink-0 sm:w-[360px] md:w-[400px]">
+    <div className="group block w-[78vw] shrink-0 sm:w-[360px] md:w-[400px]">
       <div className="aspect-[4/5] w-full overflow-hidden rounded-xl ring-1 ring-sw-white/10">
         <img
           src={p.img}
@@ -617,7 +594,7 @@ function ProjectCard({ p }: { p: (typeof PROJECTS)[number] }) {
         <h3 className="track-display mt-2 text-xl font-medium">{p.title}</h3>
         <p className="mt-1 text-base text-steel">{p.location}</p>
       </div>
-    </a>
+    </div>
   )
 }
 
@@ -625,14 +602,9 @@ export function Projects() {
   return (
     <section id="projects" className="overflow-hidden bg-sw-black py-20 text-sw-white md:py-28">
       <Container>
-        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <h2 className="track-display max-w-2xl text-3xl font-semibold leading-[1.02] md:text-5xl">
-            Recent installations across Dublin
-          </h2>
-          <ArrowButton href="#projects" tone="light">
-            All projects
-          </ArrowButton>
-        </div>
+        <h2 className="track-display max-w-2xl text-3xl font-semibold leading-[1.02] md:text-5xl">
+          Recent installations across Dublin
+        </h2>
       </Container>
 
       <div className="marquee-track relative mt-12 md:mt-16">
@@ -792,68 +764,6 @@ export function TrustedBy() {
 }
 
 /* ------------------------------------------------------------------ */
-/*  Company News  (white)                                              */
-/* ------------------------------------------------------------------ */
-
-const NEWS = [
-  {
-    date: 'June 2026',
-    cat: 'Studio',
-    title: 'Spatial Works opens a new fabrication workshop in Dublin',
-    img: '/brand/news-studio.jpg',
-  },
-  {
-    date: 'May 2026',
-    cat: 'Project',
-    title: 'Preserved moss feature wall completed for a Grafton St flagship',
-    img: '/brand/news-project.jpg',
-  },
-  {
-    date: 'April 2026',
-    cat: 'Materials',
-    title: 'Now offering fire-rated Vistafolia for hospitality fit-outs',
-    img: '/brand/news-materials.jpg',
-  },
-]
-
-export function CompanyNews() {
-  return (
-    <section id="news" className="bg-sw-white py-20 md:py-28">
-      <Container>
-        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <h2 className="track-display max-w-2xl text-3xl font-semibold leading-[1.02] md:text-5xl">
-            Company news
-          </h2>
-          <OriginButton onClick={goToHash('news')}>All news</OriginButton>
-        </div>
-
-        <div className="mt-12 grid grid-cols-1 gap-x-6 gap-y-12 md:grid-cols-3">
-          {NEWS.map((n) => (
-            <a key={n.title} href="#news" className="group block">
-              <div className="aspect-[16/10] w-full overflow-hidden rounded-xl">
-                <img
-                  src={n.img}
-                  alt={n.title}
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                />
-              </div>
-              <div className="mt-4 flex items-center gap-3">
-                <span className="eyebrow text-sw-orange">{n.cat}</span>
-                <span className="text-steel">·</span>
-                <span className="text-base text-graphite">{n.date}</span>
-              </div>
-              <h3 className="track-display mt-2 text-xl font-medium leading-snug transition-colors group-hover:text-sw-orange">
-                {n.title}
-              </h3>
-            </a>
-          ))}
-        </div>
-      </Container>
-    </section>
-  )
-}
-
-/* ------------------------------------------------------------------ */
 /*  Contact — image-first  (black)                                     */
 /* ------------------------------------------------------------------ */
 
@@ -993,7 +903,6 @@ export function Page() {
         <Solutions />
         <Projects />
         <Testimonials />
-        <CompanyNews />
         <CtaBand />
       </main>
     </SiteShell>
