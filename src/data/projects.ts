@@ -1,3 +1,5 @@
+import { LOREM_SHORT } from '@/components/Placeholder'
+
 /* ------------------------------------------------------------------ */
 /*  Projects / case studies — single source of truth for the homepage   */
 /*  rail, mega menu feature, /projects index and /projects/:slug pages. */
@@ -22,7 +24,7 @@ export const PROJECTS: Project[] = [
     title: 'Flagship Retail Feature Wall',
     sector: 'Retail',
     location: 'Grafton St, Dublin',
-    summary: 'A full-height feature wall and illuminated signage for a flagship store.',
+    summary: LOREM_SHORT,
     img: '/brand/project-retail.jpg',
   },
   {
@@ -30,7 +32,7 @@ export const PROJECTS: Project[] = [
     title: 'Hospitality Lounge Biophilic',
     sector: 'Hospitality',
     location: 'Docklands, Dublin',
-    summary: 'Green walls and natural finishes for a hotel lounge.',
+    summary: LOREM_SHORT,
     img: '/brand/project-hospitality.jpg',
   },
   {
@@ -38,7 +40,7 @@ export const PROJECTS: Project[] = [
     title: 'Corporate HQ Reception',
     sector: 'Corporate',
     location: 'Sandyford, Dublin',
-    summary: 'A branded reception and wayfinding for a corporate headquarters.',
+    summary: LOREM_SHORT,
     img: '/brand/project-corporate.jpg',
   },
   {
@@ -46,7 +48,7 @@ export const PROJECTS: Project[] = [
     title: 'Preserved Moss Installation',
     sector: 'Biophilic',
     location: 'Grafton St, Dublin',
-    summary: 'A preserved moss feature wall for a retail flagship.',
+    summary: LOREM_SHORT,
     img: '/brand/news-project.jpg',
   },
   {
@@ -54,7 +56,7 @@ export const PROJECTS: Project[] = [
     title: 'Illuminated Facade Signage',
     sector: 'Signage',
     location: 'City Centre, Dublin',
-    summary: 'Dimensional illuminated signage for a city-centre facade.',
+    summary: LOREM_SHORT,
     img: '/brand/hero-project.jpg',
   },
   {
@@ -62,7 +64,7 @@ export const PROJECTS: Project[] = [
     title: 'Material & Finish Library',
     sector: 'Studio',
     location: 'Spatial Works, Dublin',
-    summary: 'Our in-house library of materials and finishes.',
+    summary: LOREM_SHORT,
     img: '/brand/news-materials.jpg',
   },
 ]

@@ -4,6 +4,7 @@ import { Navigate, useParams } from 'react-router-dom'
 import { ArrowButton } from '@/components/ui/button-with-icon'
 import { SmartLink } from '@/components/ui/smart-link'
 import { Container, CtaBand, SiteShell } from '@/components/Sections'
+import { ImagePlaceholder, LOREM_PARAGRAPHS, LOREM_FEATURES } from '@/components/Placeholder'
 import { CATEGORIES, categoryHref, findCategory } from '@/data/categories'
 import type { Category } from '@/data/categories'
 
@@ -117,18 +118,35 @@ export function CategoryPage() {
           </div>
         </section>
 
-        {/* PLACEHOLDER — Jonathan's copy and images for this category go here. */}
+        {/* PLACEHOLDER layout — lorem ipsum until Jonathan supplies copy and images. */}
         <section className="bg-sw-white py-20 md:py-28">
           <Container className="grid grid-cols-1 gap-10 md:grid-cols-12">
             <h2 className="track-display text-3xl font-semibold leading-[1.05] md:col-span-5 md:text-4xl">
-              About {category.title.toLowerCase()}
+              Lorem ipsum dolor sit amet
             </h2>
-            <div className="rounded-2xl border border-dashed border-sw-black/20 p-8 md:col-span-6 md:col-start-7">
-              <span className="eyebrow text-graphite">Content to follow</span>
-              <p className="mt-4 text-lg leading-relaxed text-graphite">
-                Full copy and project photography for {category.title} will be
-                added here.
-              </p>
+            <div className="space-y-5 md:col-span-6 md:col-start-7">
+              {LOREM_PARAGRAPHS.map((t) => (
+                <p key={t} className="text-lg leading-relaxed text-graphite">
+                  {t}
+                </p>
+              ))}
+            </div>
+          </Container>
+
+          <Container className="mt-16 grid grid-cols-1 gap-x-10 gap-y-12 md:mt-20 md:grid-cols-3">
+            {LOREM_FEATURES.map((f) => (
+              <div key={f.title} className="border-t border-sw-black/15 pt-6">
+                <h3 className="track-display text-2xl font-semibold text-sw-black">{f.title}</h3>
+                <p className="mt-3 max-w-xs text-lg leading-relaxed text-graphite">{f.body}</p>
+              </div>
+            ))}
+          </Container>
+
+          <Container className="mt-16 grid grid-cols-1 gap-6 md:mt-20 md:grid-cols-3">
+            <ImagePlaceholder className="aspect-[4/3] md:col-span-2 md:aspect-auto" />
+            <div className="grid grid-cols-1 gap-6">
+              <ImagePlaceholder className="aspect-[4/3]" />
+              <ImagePlaceholder className="aspect-[4/3]" />
             </div>
           </Container>
         </section>

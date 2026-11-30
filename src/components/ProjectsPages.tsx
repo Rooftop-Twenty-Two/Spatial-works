@@ -4,6 +4,7 @@ import { Navigate, useParams } from 'react-router-dom'
 import { ArrowButton } from '@/components/ui/button-with-icon'
 import { SmartLink } from '@/components/ui/smart-link'
 import { Container, CtaBand, SiteShell } from '@/components/Sections'
+import { ImagePlaceholder, LOREM_PARAGRAPHS } from '@/components/Placeholder'
 import { PROJECTS, findProject, projectHref } from '@/data/projects'
 import type { Project } from '@/data/projects'
 
@@ -121,19 +122,41 @@ export function ProjectPage() {
           </div>
         </section>
 
-        {/* PLACEHOLDER — Jonathan's case study copy and photography go here. */}
+        {/* PLACEHOLDER layout — lorem ipsum until Jonathan supplies the case study. */}
         <section className="bg-sw-white py-20 md:py-28">
           <Container className="grid grid-cols-1 gap-10 md:grid-cols-12">
             <h2 className="track-display text-3xl font-semibold leading-[1.05] md:col-span-5 md:text-4xl">
-              The project
+              The brief
             </h2>
-            <div className="rounded-2xl border border-dashed border-sw-black/20 p-8 md:col-span-6 md:col-start-7">
-              <span className="eyebrow text-graphite">Content to follow</span>
-              <p className="mt-4 text-lg leading-relaxed text-graphite">
-                The brief, what we installed and project photography for{' '}
-                {project.title} will be added here.
-              </p>
+            <div className="space-y-5 md:col-span-6 md:col-start-7">
+              {LOREM_PARAGRAPHS.map((t) => (
+                <p key={t} className="text-lg leading-relaxed text-graphite">
+                  {t}
+                </p>
+              ))}
             </div>
+          </Container>
+
+          <Container className="mt-16 grid grid-cols-1 gap-6 md:mt-20 md:grid-cols-2">
+            <ImagePlaceholder className="aspect-[4/3]" />
+            <ImagePlaceholder className="aspect-[4/3]" />
+          </Container>
+
+          <Container className="mt-16 grid grid-cols-1 gap-10 md:mt-20 md:grid-cols-12">
+            <h2 className="track-display text-3xl font-semibold leading-[1.05] md:col-span-5 md:text-4xl">
+              Our solution
+            </h2>
+            <div className="space-y-5 md:col-span-6 md:col-start-7">
+              {LOREM_PARAGRAPHS.map((t) => (
+                <p key={t} className="text-lg leading-relaxed text-graphite">
+                  {t}
+                </p>
+              ))}
+            </div>
+          </Container>
+
+          <Container className="mt-16 md:mt-20">
+            <ImagePlaceholder className="aspect-[16/9] md:aspect-[21/9]" />
           </Container>
         </section>
 
