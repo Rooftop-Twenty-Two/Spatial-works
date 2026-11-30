@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 
 import { ArrowButton } from '@/components/ui/button-with-icon'
 import { SmartLink } from '@/components/ui/smart-link'
+import { projectHref } from '@/data/projects'
 import {
   CLIENTS,
   Container,
@@ -27,7 +28,7 @@ const CASE_STUDY = {
   summary:
     'A full-height feature wall and illuminated signage for a flagship store — designed, fabricated and installed in a six-week window around a live retail floor.',
   img: '/brand/project-retail.jpg',
-  href: '/#projects',
+  href: projectHref('flagship-retail-feature-wall'),
 }
 
 const SECTORS = [
@@ -175,7 +176,7 @@ export function AboutPage() {
 
             <div className="mt-12 grid grid-cols-1 gap-x-6 gap-y-12 md:grid-cols-3">
               {SECTORS.map((s) => (
-                <SmartLink key={s.name} href="/#projects" className="group block">
+                <SmartLink key={s.name} href="/projects" className="group block">
                   <div className="aspect-[16/10] w-full overflow-hidden rounded-xl">
                     <img
                       src={s.img}

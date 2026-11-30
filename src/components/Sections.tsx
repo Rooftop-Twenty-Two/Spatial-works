@@ -6,6 +6,8 @@ import { ChevronDown } from 'lucide-react'
 import { ArrowButton } from '@/components/ui/button-with-icon'
 import { SmartLink } from '@/components/ui/smart-link'
 import { CATEGORIES, categoryHref } from '@/data/categories'
+import { PROJECTS, projectHref } from '@/data/projects'
+import type { Project } from '@/data/projects'
 
 /* ------------------------------------------------------------------ */
 /*  Shared primitives                                                  */
@@ -39,13 +41,14 @@ function useSectionHref() {
 const NAV_ITEMS = ['Solutions', 'Projects', 'About', 'Contact']
 
 const NAV_LINKS: { label: string; id?: string; to?: string }[] = [
-  { label: 'Projects', id: 'projects' },
+  { label: 'Projects', to: '/projects' },
   { label: 'About', to: '/about' },
 ]
 
 /** Standalone pages reachable from the nav (everything else is a homepage section). */
 const PAGE_ROUTES: Record<string, string> = {
   Solutions: '/solutions',
+  Projects: '/projects',
   About: '/about',
   Contact: '/contact',
 }
@@ -56,7 +59,7 @@ const MEGA_FEATURED = {
   title: 'Flagship Retail Feature Wall',
   location: 'Grafton St, Dublin',
   img: '/brand/project-retail.jpg',
-  href: '#projects',
+  href: projectHref('flagship-retail-feature-wall'),
 }
 
 /* ------------------------------------------------------------------ */
@@ -181,7 +184,7 @@ export function Header({ onOpenMobile }: { onOpenMobile: () => void }) {
 
             {/* Featured project */}
             <SmartLink
-              href={sectionHref('projects')}
+              href={MEGA_FEATURED.href}
               onClick={() => setMega(false)}
               className="group block sm:col-span-2 lg:col-span-1"
             >
@@ -494,7 +497,7 @@ export function ShowcaseScroll() {
                 From a single feature wall to a full branded fit-out, we design
                 and install environments that earn their keep — and keep earning.
               </p>
-              <ArrowButton href="#projects" tone="dark" className="mt-8">
+              <ArrowButton href="/projects" tone="dark" className="mt-8">
                 See projects
               </ArrowButton>
             </div>
@@ -570,18 +573,9 @@ export function Solutions() {
 /*  Featured Projects — slow horizontal case-study rail  (black)       */
 /* ------------------------------------------------------------------ */
 
-const PROJECTS = [
-  { title: 'Flagship Retail Feature Wall', sector: 'Retail', location: 'Grafton St, Dublin', img: '/brand/project-retail.jpg' },
-  { title: 'Hospitality Lounge Biophilic', sector: 'Hospitality', location: 'Docklands, Dublin', img: '/brand/project-hospitality.jpg' },
-  { title: 'Corporate HQ Reception', sector: 'Corporate', location: 'Sandyford, Dublin', img: '/brand/project-corporate.jpg' },
-  { title: 'Preserved Moss Installation', sector: 'Biophilic', location: 'Grafton St, Dublin', img: '/brand/news-project.jpg' },
-  { title: 'Illuminated Facade Signage', sector: 'Signage', location: 'City Centre, Dublin', img: '/brand/hero-project.jpg' },
-  { title: 'Material & Finish Library', sector: 'Studio', location: 'Spatial Works, Dublin', img: '/brand/news-materials.jpg' },
-]
-
-function ProjectCard({ p }: { p: (typeof PROJECTS)[number] }) {
+function ProjectCard({ p }: { p: Project }) {
   return (
-    <div className="group block w-[78vw] shrink-0 sm:w-[360px] md:w-[400px]">
+    <SmartLink href={projectHref(p.slug)} className="group block w-[78vw] shrink-0 sm:w-[360px] md:w-[400px]">
       <div className="aspect-[4/5] w-full overflow-hidden rounded-xl ring-1 ring-sw-white/10">
         <img
           src={p.img}
@@ -594,7 +588,7 @@ function ProjectCard({ p }: { p: (typeof PROJECTS)[number] }) {
         <h3 className="track-display mt-2 text-xl font-medium">{p.title}</h3>
         <p className="mt-1 text-base text-steel">{p.location}</p>
       </div>
-    </div>
+    </SmartLink>
   )
 }
 
@@ -602,15 +596,20 @@ export function Projects() {
   return (
     <section id="projects" className="overflow-hidden bg-sw-black py-20 text-sw-white md:py-28">
       <Container>
-        <h2 className="track-display max-w-2xl text-3xl font-semibold leading-[1.02] md:text-5xl">
-          Recent installations across Dublin
-        </h2>
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <h2 className="track-display max-w-2xl text-3xl font-semibold leading-[1.02] md:text-5xl">
+            Recent installations across Dublin
+          </h2>
+          <ArrowButton href="/projects" tone="light">
+            All projects
+          </ArrowButton>
+        </div>
       </Container>
 
       <div className="marquee-track relative mt-12 md:mt-16">
         <div className="flex w-max animate-marquee gap-6 pl-6 md:pl-10">
           {[...PROJECTS, ...PROJECTS].map((p, i) => (
-            <ProjectCard key={`${p.title}-${i}`} p={p} />
+            <ProjectCard key={`${p.slug}-${i}`} p={p} />
           ))}
         </div>
         <div className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-sw-black to-transparent md:w-16" />
