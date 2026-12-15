@@ -1,8 +1,10 @@
 import { useEffect } from 'react'
+import type { ReactNode } from 'react'
 
 import { ArrowButton } from '@/components/ui/button-with-icon'
 import { SmartLink } from '@/components/ui/smart-link'
 import { projectHref } from '@/data/projects'
+import { SHOW_PROJECTS } from '@/config/site'
 import {
   CLIENTS,
   Container,
@@ -48,6 +50,17 @@ const SECTORS = [
     img: '/brand/project-corporate.jpg',
   },
 ]
+
+/** Sector cards link to /projects; while projects are hidden they are plain, unlinked cards. */
+function SectorCard({ children }: { children: ReactNode }) {
+  return SHOW_PROJECTS ? (
+    <SmartLink href="/projects" className="group block">
+      {children}
+    </SmartLink>
+  ) : (
+    <div>{children}</div>
+  )
+}
 
 const VALUES = [
   {
@@ -176,7 +189,7 @@ export function AboutPage() {
 
             <div className="mt-12 grid grid-cols-1 gap-x-6 gap-y-12 md:grid-cols-3">
               {SECTORS.map((s) => (
-                <SmartLink key={s.name} href="/projects" className="group block">
+                <SectorCard key={s.name}>
                   <div className="aspect-[16/10] w-full overflow-hidden rounded-xl">
                     <img
                       src={s.img}
@@ -190,13 +203,14 @@ export function AboutPage() {
                   <p className="mt-1 max-w-xs text-base leading-relaxed text-graphite">
                     {s.line}
                   </p>
-                </SmartLink>
+                </SectorCard>
               ))}
             </div>
           </Container>
         </section>
 
-        {/* Featured project case study — image + summary */}
+        {/* Featured project case study — image + summary (hidden with the rest of Projects) */}
+        {SHOW_PROJECTS && (
         <section className="bg-sw-white pb-16 md:pb-24">
           <Container className="grid grid-cols-1 items-center gap-12 md:grid-cols-12 md:gap-16">
             <div className="md:col-span-7">
@@ -221,6 +235,7 @@ export function AboutPage() {
             </div>
           </Container>
         </section>
+        )}
 
         {/* Testimonials — same carousel as the homepage */}
         <Testimonials />

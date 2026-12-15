@@ -4,9 +4,8 @@ import { Navigate, useParams } from 'react-router-dom'
 import { ArrowButton } from '@/components/ui/button-with-icon'
 import { SmartLink } from '@/components/ui/smart-link'
 import { Container, CtaBand, SiteShell } from '@/components/Sections'
-import { ImagePlaceholder, LOREM_PARAGRAPHS, LOREM_FEATURES } from '@/components/Placeholder'
-import { CATEGORIES, categoryHref, findCategory } from '@/data/categories'
-import type { Category } from '@/data/categories'
+import { CATEGORIES, cardImg, categoryHref, findCategory } from '@/data/categories'
+import type { Category, CategoryImage } from '@/data/categories'
 
 /* ------------------------------------------------------------------ */
 /*  Shared card — image + title + summary, links to the category page  */
@@ -17,8 +16,10 @@ function CategoryCard({ c }: { c: Category }) {
     <SmartLink href={categoryHref(c.slug)} className="group block">
       <div className="aspect-[16/10] w-full overflow-hidden rounded-xl ring-1 ring-sw-black/5">
         <img
-          src={c.img}
-          alt={c.title}
+          src={cardImg(c)}
+          alt={c.hero.alt}
+          loading="lazy"
+          decoding="async"
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
         />
       </div>
@@ -27,6 +28,51 @@ function CategoryCard({ c }: { c: Category }) {
       </h3>
       <p className="mt-1 max-w-xs text-base leading-relaxed text-graphite">{c.summary}</p>
     </SmartLink>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/*  Gallery — large image on the left, two stacked on the right. With   */
+/*  only two images they sit side by side, so there is no empty block.  */
+/* ------------------------------------------------------------------ */
+
+function GalleryImage({ image, className = '' }: { image: CategoryImage; className?: string }) {
+  return (
+    <div className={`overflow-hidden rounded-xl ring-1 ring-sw-black/5 ${className}`}>
+      <img
+        src={image.src}
+        alt={image.alt}
+        loading="lazy"
+        decoding="async"
+        className="h-full w-full object-cover"
+      />
+    </div>
+  )
+}
+
+function Gallery({ images }: { images: CategoryImage[] }) {
+  const [large, ...rest] = images
+  if (!large) return null
+
+  if (rest.length < 2) {
+    return (
+      <Container className="mt-16 grid grid-cols-1 gap-6 md:mt-20 md:grid-cols-2">
+        {images.map((image) => (
+          <GalleryImage key={image.src} image={image} className="aspect-[4/3]" />
+        ))}
+      </Container>
+    )
+  }
+
+  return (
+    <Container className="mt-16 grid grid-cols-1 gap-6 md:mt-20 md:grid-cols-3">
+      <GalleryImage image={large} className="relative aspect-[4/3] md:col-span-2 md:aspect-auto md:[&>img]:absolute md:[&>img]:inset-0" />
+      <div className="grid grid-cols-1 gap-6">
+        {rest.slice(0, 2).map((image) => (
+          <GalleryImage key={image.src} image={image} className="aspect-[4/3]" />
+        ))}
+      </div>
+    </Container>
   )
 }
 
@@ -114,18 +160,18 @@ export function CategoryPage() {
         {/* Hero image */}
         <section className="bg-sw-white px-3 md:px-4">
           <div className="aspect-[16/9] w-full overflow-hidden rounded-[20px] md:aspect-[21/9] md:rounded-[28px]">
-            <img src={category.img} alt={category.title} className="h-full w-full object-cover" />
+            <img src={category.hero.src} alt={category.hero.alt} className="h-full w-full object-cover" />
           </div>
         </section>
 
-        {/* PLACEHOLDER layout — lorem ipsum until Jonathan supplies copy and images. */}
+        {/* Heading, two paragraphs, three features, gallery — copy and images from data/categories. */}
         <section className="bg-sw-white py-20 md:py-28">
           <Container className="grid grid-cols-1 gap-10 md:grid-cols-12">
             <h2 className="track-display text-3xl font-semibold leading-[1.05] md:col-span-5 md:text-4xl">
-              Lorem ipsum dolor sit amet
+              {category.heading}
             </h2>
             <div className="space-y-5 md:col-span-6 md:col-start-7">
-              {LOREM_PARAGRAPHS.map((t) => (
+              {category.paragraphs.map((t) => (
                 <p key={t} className="text-lg leading-relaxed text-graphite">
                   {t}
                 </p>
@@ -134,7 +180,7 @@ export function CategoryPage() {
           </Container>
 
           <Container className="mt-16 grid grid-cols-1 gap-x-10 gap-y-12 md:mt-20 md:grid-cols-3">
-            {LOREM_FEATURES.map((f) => (
+            {category.features.map((f) => (
               <div key={f.title} className="border-t border-sw-black/15 pt-6">
                 <h3 className="track-display text-2xl font-semibold text-sw-black">{f.title}</h3>
                 <p className="mt-3 max-w-xs text-lg leading-relaxed text-graphite">{f.body}</p>
@@ -142,13 +188,7 @@ export function CategoryPage() {
             ))}
           </Container>
 
-          <Container className="mt-16 grid grid-cols-1 gap-6 md:mt-20 md:grid-cols-3">
-            <ImagePlaceholder className="aspect-[4/3] md:col-span-2 md:aspect-auto" />
-            <div className="grid grid-cols-1 gap-6">
-              <ImagePlaceholder className="aspect-[4/3]" />
-              <ImagePlaceholder className="aspect-[4/3]" />
-            </div>
-          </Container>
+          <Gallery images={category.gallery} />
         </section>
 
         {/* More solutions */}

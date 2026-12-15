@@ -94,3 +94,16 @@ wordmark) — swap for real client logos when available. The `Why` pillars are a
 monochrome index (no imagery); the "S" emblem (`emblem-white.svg`) appears on the contact
 section. Section backgrounds use White and Black (Grenadier only as an accent, never as
 red text on a dark surface).
+
+## Solutions content and the projects switch
+
+- **Solution pages** — copy and images for all nine categories live in `src/data/categories.ts`.
+  The wording is Jonathan's, verbatim from his MarkUp review (13 Dec 2026); check with him
+  before changing it. Images are in `public/images/solutions/<slug>/` as WebP
+  (`<slug>-hero.webp`, a 960px `-hero-960.webp` copy for cards, and `<slug>-gallery-*.webp`).
+- **Projects are hidden** — `SHOW_PROJECTS` in `src/config/site.ts` is `false` until Jonathan
+  has new photography. It removes the homepage rail, the Projects nav/footer links, the mega
+  menu's featured project, the "See projects" button, the About page's project links and the
+  `/projects` routes (which redirect to `/`). Set it to `true` to bring everything back.
+- The homepage no longer shows the "Trusted by" logo ticker or the testimonials carousel
+  (the `Testimonials` component is still used on the About page).
