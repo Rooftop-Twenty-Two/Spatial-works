@@ -18,10 +18,9 @@ const PROJECT_TYPES = [
 ]
 
 const DETAILS: { label: string; value: string; href?: string }[] = [
-  { label: 'Email', value: 'hello@spatialworks.ie', href: 'mailto:hello@spatialworks.ie' },
-  { label: 'Phone', value: '+353 1 555 0123', href: 'tel:+35315550123' },
+  { label: 'Email', value: 'jonathan@spatialworks.ie', href: 'mailto:jonathan@spatialworks.ie' },
+  { label: 'Phone', value: '+353 86 173 4251', href: 'tel:+353861734251' },
   { label: 'Studio', value: 'Dublin, Ireland' },
-  { label: 'Hours', value: 'Mon–Fri, 9:00–17:30' },
 ]
 
 /* ------------------------------------------------------------------ */
@@ -126,8 +125,8 @@ export function ContactPage() {
                   <p className="mt-3 text-lg leading-relaxed text-graphite">
                     We&apos;ll be in touch within one working day. For anything
                     urgent, email{' '}
-                    <a className="text-sw-orange underline underline-offset-4" href="mailto:hello@spatialworks.ie">
-                      hello@spatialworks.ie
+                    <a className="text-sw-orange underline underline-offset-4" href="mailto:jonathan@spatialworks.ie">
+                      jonathan@spatialworks.ie
                     </a>
                     .
                   </p>

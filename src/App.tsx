@@ -6,6 +6,7 @@ import { AboutPage } from './components/AboutPage'
 import { ContactPage } from './components/ContactPage'
 import { CategoryPage, SolutionsIndexPage } from './components/SolutionsPages'
 import { ProjectPage, ProjectsIndexPage } from './components/ProjectsPages'
+import { SHOW_PROJECTS } from './config/site'
 
 export default function App() {
   return (
@@ -17,8 +18,9 @@ export default function App() {
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/solutions" element={<SolutionsIndexPage />} />
         <Route path="/solutions/:slug" element={<CategoryPage />} />
-        <Route path="/projects" element={<ProjectsIndexPage />} />
-        <Route path="/projects/:slug" element={<ProjectPage />} />
+        {/* Hidden while SHOW_PROJECTS is false: /projects URLs fall through to the redirect below. */}
+        {SHOW_PROJECTS && <Route path="/projects" element={<ProjectsIndexPage />} />}
+        {SHOW_PROJECTS && <Route path="/projects/:slug" element={<ProjectPage />} />}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

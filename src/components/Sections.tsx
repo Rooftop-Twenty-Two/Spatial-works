@@ -7,6 +7,7 @@ import { ArrowButton } from '@/components/ui/button-with-icon'
 import { SmartLink } from '@/components/ui/smart-link'
 import { CATEGORIES, categoryHref } from '@/data/categories'
 import { PROJECTS, projectHref } from '@/data/projects'
+import { SHOW_PROJECTS } from '@/config/site'
 import type { Project } from '@/data/projects'
 
 /* ------------------------------------------------------------------ */
@@ -38,12 +39,15 @@ function useSectionHref() {
 /*  Navigation data                                                    */
 /* ------------------------------------------------------------------ */
 
-const NAV_ITEMS = ['Solutions', 'Projects', 'About', 'Contact']
+// "Projects" drops out of the header, mobile menu and footer while SHOW_PROJECTS is false.
+const NAV_ITEMS = ['Solutions', 'Projects', 'About', 'Contact'].filter(
+  (item) => SHOW_PROJECTS || item !== 'Projects',
+)
 
-const NAV_LINKS: { label: string; id?: string; to?: string }[] = [
+const NAV_LINKS = [
   { label: 'Projects', to: '/projects' },
   { label: 'About', to: '/about' },
-]
+].filter((l) => SHOW_PROJECTS || l.label !== 'Projects')
 
 /** Standalone pages reachable from the nav (everything else is a homepage section). */
 const PAGE_ROUTES: Record<string, string> = {
@@ -125,7 +129,7 @@ export function Header({ onOpenMobile }: { onOpenMobile: () => void }) {
             {NAV_LINKS.map((l) => (
               <SmartLink
                 key={l.label}
-                href={l.to ?? sectionHref(l.id ?? '')}
+                href={l.to}
                 onMouseEnter={() => setMega(false)}
                 className="nav-link py-2 text-sw-black transition-colors hover:text-sw-orange"
               >
@@ -156,7 +160,11 @@ export function Header({ onOpenMobile }: { onOpenMobile: () => void }) {
             mega ? 'max-h-[560px] border-t opacity-100' : 'max-h-0 opacity-0'
           }`}
         >
-          <div className="grid w-full grid-cols-1 gap-10 px-6 py-10 sm:grid-cols-2 md:px-10 lg:grid-cols-[1fr_1fr_1.25fr] lg:gap-12 lg:px-16">
+          <div
+            className={`grid w-full grid-cols-1 gap-10 px-6 py-10 sm:grid-cols-2 md:px-10 lg:gap-12 lg:px-16 ${
+              SHOW_PROJECTS ? 'lg:grid-cols-[1fr_1fr_1.25fr]' : ''
+            }`}
+          >
             {/* Product categories — two columns */}
             <div className="sm:col-span-2">
               <span className="eyebrow text-graphite">Solutions</span>
@@ -183,6 +191,7 @@ export function Header({ onOpenMobile }: { onOpenMobile: () => void }) {
             </div>
 
             {/* Featured project */}
+            {SHOW_PROJECTS && (
             <SmartLink
               href={MEGA_FEATURED.href}
               onClick={() => setMega(false)}
@@ -201,6 +210,7 @@ export function Header({ onOpenMobile }: { onOpenMobile: () => void }) {
               </h4>
               <p className="mt-0.5 text-base text-graphite">{MEGA_FEATURED.location}</p>
             </SmartLink>
+            )}
           </div>
         </div>
       </div>
@@ -265,11 +275,11 @@ function OverlayMenu({ onClose }: { onClose: () => void }) {
           </div>
           <div className="sm:col-span-3">
             <a
-              href="mailto:hello@spatialworks.ie"
+              href="mailto:jonathan@spatialworks.ie"
               onClick={onClose}
               className="track-display text-2xl font-medium text-sw-white underline decoration-sw-white/40 decoration-2 underline-offset-8 hover:decoration-sw-white"
             >
-              hello@spatialworks.ie
+              jonathan@spatialworks.ie
             </a>
           </div>
         </div>
@@ -307,9 +317,9 @@ export function Hero() {
         {/* Bottom bar — supporting copy + services CTA */}
         <div className="relative z-30 flex flex-col gap-8 p-6 md:flex-row md:items-end md:justify-between md:p-10">
           <p className="max-w-md text-lg leading-relaxed text-sw-white/85">
-            We design, supply and install signage, feature walls and branded
-            interiors for retail, hospitality and corporate spaces. You tell us
-            what you need — we deliver, without delay.
+            We transform corporate workplaces through environmental graphics,
+            signage and architectural finishes, bringing creative thinking and
+            material expertise to the spaces people use every day.
           </p>
           <ArrowButton href="#solutions" tone="light">
             Our services
@@ -373,18 +383,18 @@ export function IconSpeed({ className = '' }: IconProps) {
 const PILLARS = [
   {
     icon: IconExpertise,
-    title: 'Hands-on expertise',
-    body: 'Founded by an industry veteran. We understand the materials and the process, not just the render.',
+    title: 'Creative expertise',
+    body: 'We understand brand and architecture in equal measure, so what we add belongs in the space.',
   },
   {
     icon: IconDurable,
-    title: 'Built to last',
-    body: 'Durable, practical finishes specified for commercial wear — from fit-out day one to year ten.',
+    title: 'Material knowledge',
+    body: 'We select finishes and production methods to suit the design, the building and the way the space is used.',
   },
   {
     icon: IconSpeed,
-    title: 'No-delay delivery',
-    body: 'A straightforward process that cuts the back-and-forth. When we promise, we deliver.',
+    title: 'From concept to installation',
+    body: 'One point of contact for design development, sourcing, production and installation.',
   },
 ]
 
@@ -398,10 +408,11 @@ export function Why() {
             <span className="text-sw-orange">architectural finishes</span>
           </h2>
           <p className="col-span-1 self-end text-lg leading-relaxed text-graphite md:col-span-5 md:col-start-8">
-            Spatial Works is a Dublin studio specialising in the design, supply
-            and installation of feature environments for commercial spaces. We
-            bridge vision and practicality — striking designs that are
-            fundamentally robust and made to be installed.
+            The best workplace design feels as though it belongs to the
+            building. We bring identity into a space through graphics, materials
+            and details that respect the architecture rather than compete with
+            it. Our work can transform an existing interior or help shape a new
+            one.
           </p>
         </div>
 
@@ -494,12 +505,15 @@ export function ShowcaseScroll() {
                 Spaces people remember
               </h2>
               <p className="mt-5 max-w-sm text-lg leading-relaxed text-graphite">
-                From a single feature wall to a full branded fit-out, we design
-                and install environments that earn their keep — and keep earning.
+                A reception, a corridor or an overlooked wall can change how
+                people experience a workplace. Our work makes those
+                opportunities count.
               </p>
-              <ArrowButton href="/projects" tone="dark" className="mt-8">
-                See projects
-              </ArrowButton>
+              {SHOW_PROJECTS && (
+                <ArrowButton href="/projects" tone="dark" className="mt-8">
+                  See projects
+                </ArrowButton>
+              )}
             </div>
           </Container>
 
@@ -620,7 +634,8 @@ export function Projects() {
 }
 
 /* ------------------------------------------------------------------ */
-/*  Testimonials — carousel + trusted-by logo rail  (white)            */
+/*  Testimonials — carousel  (white). Removed from the homepage at     */
+/*  Jonathan's request (MarkUp #11); still used on the About page.     */
 /* ------------------------------------------------------------------ */
 
 export const TESTIMONIALS = [
@@ -734,35 +749,6 @@ export function Testimonials() {
 }
 
 /* ------------------------------------------------------------------ */
-/*  Trusted by — logo band beneath the hero                            */
-/* ------------------------------------------------------------------ */
-
-export function TrustedBy() {
-  return (
-    <section className="border-b border-sw-black/10 bg-sw-white">
-      <Container className="flex flex-col gap-8 py-10 md:flex-row md:items-center md:gap-14 md:py-14">
-        <h2 className="track-display max-w-xs shrink-0 text-2xl font-semibold leading-[1.1] text-sw-black md:text-3xl">
-          Trusted by leading commercial brands
-        </h2>
-        <div className="marquee-track relative min-w-0 flex-1 overflow-hidden">
-          <div className="flex w-max animate-marquee items-center gap-14 md:gap-20">
-            {[...CLIENTS, ...CLIENTS].map((c, i) => (
-              <img
-                key={`${c.name}-${i}`}
-                src={c.logo}
-                alt={c.name}
-                className="h-8 w-auto shrink-0 md:h-10"
-              />
-            ))}
-          </div>
-          <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-sw-white to-transparent md:w-24" />
-        </div>
-      </Container>
-    </section>
-  )
-}
-
-/* ------------------------------------------------------------------ */
 /*  Contact — image-first  (black)                                     */
 /* ------------------------------------------------------------------ */
 
@@ -848,8 +834,18 @@ export function Footer() {
             <span className="eyebrow text-graphite">Get in touch</span>
             <ul className="mt-5 space-y-3 text-lg text-steel">
               <li>
-                <a href="mailto:hello@spatialworks.ie" className="transition-colors hover:text-sw-white">
-                  hello@spatialworks.ie
+                <a href="mailto:jonathan@spatialworks.ie" className="transition-colors hover:text-sw-white">
+                  jonathan@spatialworks.ie
+                </a>
+              </li>
+              <li>
+                <a href="tel:+353861734251" className="transition-colors hover:text-sw-white">
+                  +353 86 173 4251
+                </a>
+              </li>
+              <li>
+                <a href="https://spatialworks.ie" className="transition-colors hover:text-sw-white">
+                  spatialworks.ie
                 </a>
               </li>
               <li>Dublin, Ireland</li>
@@ -895,13 +891,11 @@ export function Page() {
   return (
     <SiteShell>
       <Hero />
-      <TrustedBy />
       <main>
         <Why />
         <ShowcaseScroll />
         <Solutions />
-        <Projects />
-        <Testimonials />
+        {SHOW_PROJECTS && <Projects />}
         <CtaBand />
       </main>
     </SiteShell>
