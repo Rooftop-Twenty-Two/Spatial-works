@@ -105,5 +105,8 @@ red text on a dark surface).
   has new photography. It removes the homepage rail, the Projects nav/footer links, the mega
   menu's featured project, the "See projects" button, the About page's project links and the
   `/projects` routes (which redirect to `/`). Set it to `true` to bring everything back.
+- **About page testimonials and client logos are hidden** — `SHOW_SOCIAL_PROOF` in the same
+  file is `false` because the quotes are fictional and the logos are stand-ins. Replace them
+  with real ones before setting it to `true`.
 - The homepage no longer shows the "Trusted by" logo ticker or the testimonials carousel
   (the `Testimonials` component is still used on the About page).

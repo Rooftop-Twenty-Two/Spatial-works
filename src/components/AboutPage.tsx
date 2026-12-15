@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { ArrowButton } from '@/components/ui/button-with-icon'
 import { SmartLink } from '@/components/ui/smart-link'
 import { projectHref } from '@/data/projects'
-import { SHOW_PROJECTS } from '@/config/site'
+import { SHOW_PROJECTS, SHOW_SOCIAL_PROOF } from '@/config/site'
 import {
   CLIENTS,
   Container,
@@ -237,10 +237,11 @@ export function AboutPage() {
         </section>
         )}
 
-        {/* Testimonials — same carousel as the homepage */}
-        <Testimonials />
+        {/* Testimonials carousel — fictional quotes, hidden behind SHOW_SOCIAL_PROOF */}
+        {SHOW_SOCIAL_PROOF && <Testimonials />}
 
-        {/* Trusted-by logo grid — clean grid, no cell outlines */}
+        {/* Trusted-by logo grid — stand-in logos, hidden behind SHOW_SOCIAL_PROOF */}
+        {SHOW_SOCIAL_PROOF && (
         <section className="bg-sw-white pb-16 md:pb-24">
           <Container>
             <h2 className="track-display mx-auto max-w-2xl text-center text-3xl font-semibold leading-[1.02] md:text-5xl">
@@ -255,6 +256,7 @@ export function AboutPage() {
             </div>
           </Container>
         </section>
+        )}
 
         {/* What we stand for — pillars */}
         <section className="bg-sw-white pb-16 md:pb-24">

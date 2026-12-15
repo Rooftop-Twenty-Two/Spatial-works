@@ -275,11 +275,11 @@ function OverlayMenu({ onClose }: { onClose: () => void }) {
           </div>
           <div className="sm:col-span-3">
             <a
-              href="mailto:hello@spatialworks.ie"
+              href="mailto:jonathan@spatialworks.ie"
               onClick={onClose}
               className="track-display text-2xl font-medium text-sw-white underline decoration-sw-white/40 decoration-2 underline-offset-8 hover:decoration-sw-white"
             >
-              hello@spatialworks.ie
+              jonathan@spatialworks.ie
             </a>
           </div>
         </div>
