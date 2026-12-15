@@ -26,3 +26,25 @@ export const SHOW_PROJECTS = false
  * CLIENTS (src/components/Sections.tsx) have been replaced with real ones.
  */
 export const SHOW_SOCIAL_PROOF = false
+
+/**
+ * Contact form → Jotform ("Spatial Works – Contact", R22's EU account).
+ *
+ * The Contact page posts straight to Jotform's EU submit endpoint, and
+ * Jotform sends the notification emails. Who receives them is set in
+ * Jotform, not in this code: open the form → Settings → Emails →
+ * Notification Email → Recipients.
+ *
+ * The field names below are Jotform's own (`q<id>_<name>`). If a field is
+ * added, removed or recreated in Jotform, update them here to match.
+ */
+export const JOTFORM_SUBMIT_BASE = 'https://eu-submit.jotform.com/submit'
+export const CONTACT_FORM = {
+  id: '263484429126361',
+  fields: {
+    name: 'q2_name',
+    email: 'q3_email',
+    phone: 'q4_phone',
+    message: 'q5_message',
+  },
+} as const
