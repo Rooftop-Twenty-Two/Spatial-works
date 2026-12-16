@@ -3,6 +3,8 @@ import type { FormEvent, ReactNode } from 'react'
 
 import { ArrowButton } from '@/components/ui/button-with-icon'
 import { Container, SiteShell } from '@/components/Sections'
+import { CONTACT_FORM } from '@/config/site'
+import { submitToJotform } from '@/lib/jotform'
 
 /* ------------------------------------------------------------------ */
 /*  Data                                                               */
@@ -39,26 +41,69 @@ function FieldLabel({ children, required }: { children: ReactNode; required?: bo
   )
 }
 
+function FieldError({ id, children }: { id: string; children?: string }) {
+  if (!children) return null
+  return (
+    <span id={id} role="alert" className="mt-2 block text-sm text-sw-orange">
+      {children}
+    </span>
+  )
+}
+
 function Field({
   label,
   name,
   type = 'text',
   required = false,
   placeholder,
+  error,
 }: {
   label: string
   name: string
   type?: string
   required?: boolean
   placeholder?: string
+  error?: string
 }) {
   return (
     <label className="block">
       <FieldLabel required={required}>{label}</FieldLabel>
-      <input className={inputCls} name={name} type={type} required={required} placeholder={placeholder} />
+      <input
+        className={inputCls}
+        name={name}
+        type={type}
+        required={required}
+        placeholder={placeholder}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${name}-error` : undefined}
+      />
+      <FieldError id={`${name}-error`}>{error}</FieldError>
     </label>
   )
 }
+
+/* Spam trap, as on the BCI forms: off-screen, hidden from assistive tech and
+   out of the tab order, so only a bot fills it in. */
+const HONEYPOT_NAME = 'company_website'
+
+function HoneypotField() {
+  return (
+    <div
+      aria-hidden="true"
+      style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', overflow: 'hidden' }}
+    >
+      <label>
+        Company website
+        <input type="text" name={HONEYPOT_NAME} tabIndex={-1} autoComplete="off" defaultValue="" />
+      </label>
+    </div>
+  )
+}
+
+type Status = 'idle' | 'sending' | 'sent' | 'failed'
+type Errors = { name?: string; email?: string; message?: string }
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 function SelectField({ label, name, options }: { label: string; name: string; options: string[] }) {
   return (
@@ -83,16 +128,59 @@ function SelectField({ label, name, options }: { label: string; name: string; op
 /* ------------------------------------------------------------------ */
 
 export function ContactPage() {
-  const [sent, setSent] = useState(false)
+  const [status, setStatus] = useState<Status>('idle')
+  const [errors, setErrors] = useState<Errors>({})
+  const sent = status === 'sent'
 
   useEffect(() => {
     document.title = 'Contact — Spatial Works'
   }, [])
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    // TODO: wire to a form endpoint (Formspree / Resend / your CRM) before launch.
-    setSent(true)
+    if (status === 'sending') return
+
+    const form = e.currentTarget
+    const data = new FormData(form)
+    const value = (key: string) => String(data.get(key) ?? '').trim()
+
+    // A filled trap means a bot: show the success message, send nothing.
+    if (value(HONEYPOT_NAME)) {
+      setStatus('sent')
+      return
+    }
+
+    const name = value('name')
+    const email = value('email')
+    const company = value('company')
+    const projectType = value('projectType')
+    const message = value('message')
+
+    const found: Errors = {}
+    if (!name) found.name = 'Please enter your name.'
+    if (!email) found.email = 'Please enter your email address.'
+    else if (!EMAIL_RE.test(email)) found.email = 'Please enter a valid email address.'
+    if (!message) found.message = 'Please tell us a little about the project.'
+    setErrors(found)
+    const firstInvalid = (['name', 'email', 'message'] as const).find((k) => found[k])
+    if (firstInvalid) {
+      setStatus('idle')
+      form.querySelector<HTMLElement>(`[name="${firstInvalid}"]`)?.focus()
+      return
+    }
+
+    setStatus('sending')
+    const entries: [string, string][] = [
+      [CONTACT_FORM.fields.name, name],
+      [CONTACT_FORM.fields.email, email],
+      [CONTACT_FORM.fields.message, message],
+    ]
+    // Optional answers are only sent when given. Project type goes as the
+    // option label exactly as shown, which is what Jotform's dropdown expects.
+    if (company) entries.push([CONTACT_FORM.fields.company, company])
+    if (projectType) entries.push([CONTACT_FORM.fields.projectType, projectType])
+    const ok = await submitToJotform(CONTACT_FORM.id, entries)
+    setStatus(ok ? 'sent' : 'failed')
   }
 
   return (
@@ -132,7 +220,7 @@ export function ContactPage() {
                   </p>
                   <button
                     type="button"
-                    onClick={() => setSent(false)}
+                    onClick={() => setStatus('idle')}
                     className="eyebrow mt-8 text-graphite underline underline-offset-4 transition-colors hover:text-sw-black"
                   >
                     Send another
@@ -141,8 +229,15 @@ export function ContactPage() {
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-6" noValidate>
                   <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                    <Field label="Name" name="name" required placeholder="Your name" />
-                    <Field label="Email" name="email" type="email" required placeholder="you@company.com" />
+                    <Field label="Name" name="name" required placeholder="Your name" error={errors.name} />
+                    <Field
+                      label="Email"
+                      name="email"
+                      type="email"
+                      required
+                      placeholder="you@company.com"
+                      error={errors.email}
+                    />
                     <Field label="Company" name="company" placeholder="Company / brand" />
                     <SelectField label="Project type" name="projectType" options={PROJECT_TYPES} />
                   </div>
@@ -153,11 +248,31 @@ export function ContactPage() {
                       name="message"
                       required
                       placeholder="Location, scope, rough timeline and budget if you have one…"
+                      aria-invalid={errors.message ? true : undefined}
+                      aria-describedby={errors.message ? 'message-error' : undefined}
                     />
+                    <FieldError id="message-error">{errors.message}</FieldError>
                   </label>
-                  <ArrowButton type="submit" tone="dark">
-                    Send enquiry
+                  <HoneypotField />
+                  {status === 'failed' && (
+                    <p role="alert" className="rounded-xl border border-sw-orange/40 px-4 py-3 text-base text-sw-black">
+                      Sorry, your message didn&apos;t send. Please try again, or contact us directly at{' '}
+                      <a className="text-sw-orange underline underline-offset-4" href="mailto:jonathan@spatialworks.ie">
+                        jonathan@spatialworks.ie
+                      </a>{' '}
+                      or{' '}
+                      <a className="text-sw-orange underline underline-offset-4" href="tel:+353861734251">
+                        +353 86 173 4251
+                      </a>
+                      .
+                    </p>
+                  )}
+                  <ArrowButton type="submit" tone="dark" disabled={status === 'sending'}>
+                    {status === 'sending' ? 'Sending…' : 'Send enquiry'}
                   </ArrowButton>
+                  <p className="text-sm text-graphite">
+                    We only use the details you send here to reply to your enquiry.
+                  </p>
                 </form>
               )}
             </div>
