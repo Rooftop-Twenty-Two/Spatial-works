@@ -843,11 +843,6 @@ export function Footer() {
                   +353 86 173 4251
                 </a>
               </li>
-              <li>
-                <a href="https://spatialworks.ie" className="transition-colors hover:text-sw-white">
-                  spatialworks.ie
-                </a>
-              </li>
               <li>Dublin, Ireland</li>
             </ul>
           </div>

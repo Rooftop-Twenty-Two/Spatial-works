@@ -8,7 +8,16 @@
 /*  the ones he attached in MarkUp, in public/images/solutions/<slug>/. */
 /* ------------------------------------------------------------------ */
 
-export type CategoryImage = { src: string; alt: string }
+export type CategoryImage = {
+  src: string
+  alt: string
+  /**
+   * Focal point: the CSS object-position used wherever this image is cropped
+   * (hero, gallery and solution cards). Defaults to the centre, '50% 50%'.
+   * Raise the second value to show more of the bottom, lower it for the top.
+   */
+  position: string
+}
 
 export type Category = {
   slug: string
@@ -23,9 +32,10 @@ export type Category = {
   gallery: CategoryImage[]
 }
 
-const img = (slug: string, name: string, alt: string): CategoryImage => ({
+const img = (slug: string, name: string, alt: string, position = '50% 50%'): CategoryImage => ({
   src: `/images/solutions/${slug}/${slug}-${name}.webp`,
   alt,
+  position,
 })
 
 export const CATEGORIES: Category[] = [
@@ -81,6 +91,7 @@ export const CATEGORIES: Category[] = [
       'signage',
       'hero',
       'Brushed metal logo sign with green halo lighting mounted on a walnut slatted wall',
+      '50% 30%',
     ),
     heading: 'Make your presence known.',
     paragraphs: [
@@ -163,6 +174,7 @@ export const CATEGORIES: Category[] = [
         'glazing-films',
         'gallery-bottom-right',
         'Frosted glass film with a branch pattern, a chair visible behind the glass',
+        '50% 70%',
       ),
     ],
   },
@@ -199,6 +211,7 @@ export const CATEGORIES: Category[] = [
         'natural-cork',
         'gallery-large',
         'Sculpted cork feature wall with a rippled pattern above green banquette seating in a restaurant',
+        '50% 40%',
       ),
       img(
         'natural-cork',
@@ -298,6 +311,7 @@ export const CATEGORIES: Category[] = [
         'textured-design-panels',
         'gallery-top-right',
         'Reception desk clad in a textured metallic panel, with gold discs on the wall behind',
+        '50% 65%',
       ),
       img(
         'textured-design-panels',
@@ -362,6 +376,7 @@ export const CATEGORIES: Category[] = [
       'industrial-finishes',
       'hero',
       'Angular feature wall in a rust-toned metallic finish in a lounge with dark sofas and pendant lights',
+      '50% 31%',
     ),
     heading: 'Raw character. Refined application',
     paragraphs: [
@@ -409,6 +424,7 @@ export const CATEGORIES: Category[] = [
       'wooden-wall-panels',
       'hero',
       'Bar fronted with carved chevron-pattern timber panels, with black stools and pendant lights',
+      '50% 15%',
     ),
     heading: 'The enduring appeal of wood',
     paragraphs: [
