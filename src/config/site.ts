@@ -44,7 +44,8 @@ export const CONTACT_FORM = {
   fields: {
     name: 'q2_name',
     email: 'q3_email',
-    phone: 'q4_phone',
     message: 'q5_message',
+    company: 'q8_company',
+    projectType: 'q9_projectType',
   },
 } as const

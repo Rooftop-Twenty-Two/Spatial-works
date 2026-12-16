@@ -116,6 +116,4 @@ red text on a dark surface).
 The Contact page posts to the Jotform form "Spatial Works – Contact" (ID and
 field names in `src/config/site.ts`, request in `src/lib/jotform.ts`). No API
 key is used. Jotform sends the notification emails; recipients are set in
-Jotform under the form's Settings → Emails, not in this repo. The page's
-Company and Project type answers are added to the end of the message, because
-the Jotform form has no fields for them.
+Jotform under the form's Settings → Emails, not in this repo.

@@ -169,17 +169,17 @@ export function ContactPage() {
       return
     }
 
-    // The Jotform form has no Company or Project type fields, so those two
-    // answers travel at the end of the message.
-    const extras = [company && `Company: ${company}`, projectType && `Project type: ${projectType}`].filter(Boolean)
-    const fullMessage = extras.length ? `${message}\n\n${extras.join('\n')}` : message
-
     setStatus('sending')
-    const ok = await submitToJotform(CONTACT_FORM.id, [
+    const entries: [string, string][] = [
       [CONTACT_FORM.fields.name, name],
       [CONTACT_FORM.fields.email, email],
-      [CONTACT_FORM.fields.message, fullMessage],
-    ])
+      [CONTACT_FORM.fields.message, message],
+    ]
+    // Optional answers are only sent when given. Project type goes as the
+    // option label exactly as shown, which is what Jotform's dropdown expects.
+    if (company) entries.push([CONTACT_FORM.fields.company, company])
+    if (projectType) entries.push([CONTACT_FORM.fields.projectType, projectType])
+    const ok = await submitToJotform(CONTACT_FORM.id, entries)
     setStatus(ok ? 'sent' : 'failed')
   }
 
