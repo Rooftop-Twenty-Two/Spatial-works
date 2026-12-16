@@ -21,6 +21,7 @@ function CategoryCard({ c }: { c: Category }) {
           loading="lazy"
           decoding="async"
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          style={{ objectPosition: c.hero.position }}
         />
       </div>
       <h3 className="track-display mt-4 text-xl font-medium transition-colors group-hover:text-sw-orange">
@@ -45,6 +46,7 @@ function GalleryImage({ image, className = '' }: { image: CategoryImage; classNa
         loading="lazy"
         decoding="async"
         className="h-full w-full object-cover"
+        style={{ objectPosition: image.position }}
       />
     </div>
   )
@@ -160,7 +162,12 @@ export function CategoryPage() {
         {/* Hero image */}
         <section className="bg-sw-white px-3 md:px-4">
           <div className="aspect-[16/9] w-full overflow-hidden rounded-[20px] md:aspect-[21/9] md:rounded-[28px]">
-            <img src={category.hero.src} alt={category.hero.alt} className="h-full w-full object-cover" />
+            <img
+              src={category.hero.src}
+              alt={category.hero.alt}
+              className="h-full w-full object-cover"
+              style={{ objectPosition: category.hero.position }}
+            />
           </div>
         </section>
 
