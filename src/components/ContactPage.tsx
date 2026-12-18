@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 
 import { ArrowButton } from '@/components/ui/button-with-icon'
 import { Container, SiteShell } from '@/components/Sections'
 import { CONTACT_FORM } from '@/config/site'
+import { CONTACT_META } from '@/config/seo'
+import { usePageMeta } from '@/lib/page-meta'
 import { submitToJotform } from '@/lib/jotform'
 
 /* ------------------------------------------------------------------ */
@@ -132,9 +134,7 @@ export function ContactPage() {
   const [errors, setErrors] = useState<Errors>({})
   const sent = status === 'sent'
 
-  useEffect(() => {
-    document.title = 'Contact — Spatial Works'
-  }, [])
+  usePageMeta(CONTACT_META)
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
