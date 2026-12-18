@@ -1,10 +1,11 @@
-import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 
 import { ArrowButton } from '@/components/ui/button-with-icon'
 import { SmartLink } from '@/components/ui/smart-link'
 import { projectHref } from '@/data/projects'
 import { SHOW_PROJECTS, SHOW_SOCIAL_PROOF } from '@/config/site'
+import { ABOUT_META } from '@/config/seo'
+import { usePageMeta } from '@/lib/page-meta'
 import {
   CLIENTS,
   Container,
@@ -81,9 +82,7 @@ const VALUES = [
 ]
 
 export function AboutPage() {
-  useEffect(() => {
-    document.title = 'About — Spatial Works'
-  }, [])
+  usePageMeta(ABOUT_META)
 
   return (
     <SiteShell>

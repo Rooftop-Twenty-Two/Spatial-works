@@ -1,11 +1,13 @@
-import { useEffect } from 'react'
-import { Navigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 
 import { ArrowButton } from '@/components/ui/button-with-icon'
 import { SmartLink } from '@/components/ui/smart-link'
 import { Container, CtaBand, SiteShell } from '@/components/Sections'
 import { CATEGORIES, cardImg, categoryHref, findCategory } from '@/data/categories'
 import type { Category, CategoryImage } from '@/data/categories'
+import { NotFoundPage } from '@/components/NotFoundPage'
+import { SOLUTIONS_META, categoryMeta } from '@/config/seo'
+import { usePageMeta } from '@/lib/page-meta'
 
 /* ------------------------------------------------------------------ */
 /*  Shared card — image + title + summary, links to the category page  */
@@ -83,9 +85,7 @@ function Gallery({ images }: { images: CategoryImage[] }) {
 /* ------------------------------------------------------------------ */
 
 export function SolutionsIndexPage() {
-  useEffect(() => {
-    document.title = 'Solutions — Spatial Works'
-  }, [])
+  usePageMeta(SOLUTIONS_META)
 
   return (
     <SiteShell>
@@ -127,12 +127,13 @@ export function CategoryPage() {
   const { slug } = useParams()
   const category = findCategory(slug)
 
-  useEffect(() => {
-    if (category) document.title = `${category.title} — Spatial Works`
-  }, [category])
+  // Unknown slug: the same not-found view as any other unknown URL.
+  if (!category) return <NotFoundPage />
+  return <CategoryPageContent category={category} />
+}
 
-  // Unknown slug: send people to the full list rather than a blank page.
-  if (!category) return <Navigate to="/solutions" replace />
+function CategoryPageContent({ category }: { category: Category }) {
+  usePageMeta(categoryMeta(category.slug)!)
 
   const others = CATEGORIES.filter((c) => c.slug !== category.slug).slice(0, 3)
 

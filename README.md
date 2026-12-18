@@ -104,12 +104,30 @@ red text on a dark surface).
 - **Projects are hidden** — `SHOW_PROJECTS` in `src/config/site.ts` is `false` until Jonathan
   has new photography. It removes the homepage rail, the Projects nav/footer links, the mega
   menu's featured project, the "See projects" button, the About page's project links and the
-  `/projects` routes (which redirect to `/`). Set it to `true` to bring everything back.
+  `/projects` routes (which then show the not-found page). Set it to `true` to bring everything
+  back, and add the projects pages to `LIVE_ROUTES` in `src/config/seo.ts` and to
+  `public/sitemap.xml` (the build stops with a reminder if you don't).
 - **About page testimonials and client logos are hidden** — `SHOW_SOCIAL_PROOF` in the same
   file is `false` because the quotes are fictional and the logos are stand-ins. Replace them
   with real ones before setting it to `true`.
 - The homepage no longer shows the "Trusted by" logo ticker or the testimonials carousel
   (the `Testimonials` component is still used on the About page).
+
+## SEO, not-found page and headers
+
+- **Titles, descriptions and canonicals** for every live route are in `src/config/seo.ts`
+  (canonicals always point at `https://www.spatialworks.ie`). `usePageMeta` keeps the `<head>`
+  in step during client-side navigation, and the `prerender-head` plugin in `vite.config.ts`
+  writes `dist/<route>/index.html` with the same tags at build time, so crawlers see them
+  without running JavaScript.
+- **`public/robots.txt` and `public/sitemap.xml`** are static files. The build fails if the
+  sitemap doesn't list exactly the routes in `LIVE_ROUTES`.
+- **Unknown URLs** get `dist/404.html` from Vercel with a real 404 status, and the app renders
+  the "Page not found" view (`NotFoundPage`, also `noindex`). There is deliberately no SPA
+  catch-all rewrite in `vercel.json`: every live route has its own HTML file, so a new route
+  must be added to `LIVE_ROUTES` or it will 404 on a direct load.
+- **Security headers** (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`) are set
+  in `vercel.json`. HSTS comes from Vercel's platform default and isn't overridden here.
 
 ## Contact form
 

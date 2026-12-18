@@ -8,6 +8,8 @@ import { SmartLink } from '@/components/ui/smart-link'
 import { CATEGORIES, categoryHref } from '@/data/categories'
 import { PROJECTS, projectHref } from '@/data/projects'
 import { SHOW_PROJECTS } from '@/config/site'
+import { HOME_META } from '@/config/seo'
+import { usePageMeta } from '@/lib/page-meta'
 import type { Project } from '@/data/projects'
 
 /* ------------------------------------------------------------------ */
@@ -879,9 +881,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
 /* ------------------------------------------------------------------ */
 
 export function Page() {
-  useEffect(() => {
-    document.title = 'Spatial Works — Exceptional Spaces, Expertly Crafted'
-  }, [])
+  usePageMeta(HOME_META)
 
   return (
     <SiteShell>
